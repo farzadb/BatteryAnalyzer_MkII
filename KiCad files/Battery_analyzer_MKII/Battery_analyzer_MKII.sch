@@ -530,12 +530,12 @@ $EndComp
 $Comp
 L Transistor_FET:IRLZ44N Q1
 U 1 1 5E933A7A
-P 5650 3350
-F 0 "Q1" H 5854 3396 50  0000 L CNN
-F 1 "IRLZ44N" H 5854 3305 50  0000 L CNN
-F 2 "Package_TO_SOT_THT:TO-220-3_Vertical" H 5900 3275 50  0001 L CIN
-F 3 "http://www.irf.com/product-info/datasheets/data/irlz44n.pdf" H 5650 3350 50  0001 L CNN
-	1    5650 3350
+P 6050 3350
+F 0 "Q1" H 6254 3396 50  0000 L CNN
+F 1 "IRLZ44N" H 6254 3305 50  0000 L CNN
+F 2 "Package_TO_SOT_THT:TO-220-3_Vertical" H 6300 3275 50  0001 L CIN
+F 3 "http://www.irf.com/product-info/datasheets/data/irlz44n.pdf" H 6050 3350 50  0001 L CNN
+	1    6050 3350
 	1    0    0    -1  
 $EndComp
 Wire Wire Line
@@ -545,6 +545,19 @@ Wire Wire Line
 Connection ~ 5350 3350
 Wire Wire Line
 	5350 3350 5450 3350
+$Comp
+L Device:R R5
+U 1 1 6B321D1D
+P 5600 3350
+F 0 "R5" V 5807 3350 50  0000 C CNN
+F 1 "100R" V 5716 3350 50  0000 C CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" V 5530 3350 50  0001 C CNN
+F 3 "~" H 5600 3350 50  0001 C CNN
+	1    5600 3350
+	0    -1   -1   0   
+$EndComp
+Wire Wire Line
+	5750 3350 5850 3350
 $Comp
 L power:GND #PWR05
 U 1 1 5E94C6DF
@@ -801,7 +814,9 @@ F 3 "" H 6650 2000 50  0001 C CNN
 	1    0    0    -1  
 $EndComp
 Wire Wire Line
-	5750 3550 5750 4200
+	6150 3550 6150 4200
+Wire Wire Line
+	5750 4200 6150 4200
 Wire Wire Line
 	4650 3450 4650 4200
 $Comp
@@ -854,7 +869,7 @@ Text Label 7550 4600 0    50   ~ 0
 Wire Wire Line
 	5750 4500 5750 4700
 Wire Wire Line
-	5750 3150 6850 3150
+	6150 3150 6850 3150
 Wire Wire Line
 	6850 3150 6850 4500
 Wire Wire Line
