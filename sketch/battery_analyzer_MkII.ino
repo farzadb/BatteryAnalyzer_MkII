@@ -21,6 +21,7 @@
 #define sdInterval 15000        //The time between datapoints collected for the SD card
 #define syncInterval 180000     //How often data will be written to the SD card
 #define SD_CS 48
+#define currentCal 0.926        //This INA219 board reads 8% high. True current = reading x currentCal
 float current_mA = 0;
 float power_mW = 0;
 float loadvoltage = 0;
@@ -50,7 +51,7 @@ void setup()
   pinMode(buttonPinOk, INPUT_PULLUP);
   display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   dac.begin(0x60);
-  dac.setVoltage(0, false);
+  dac.setVoltage(0, true);         //true also stores 0 in the DAC's EEPROM, so the load stays off at power-up
   if (!SD.begin(SD_CS)) {
     sdMissing = 1;            //Checking if a SD card is present
   }
@@ -67,6 +68,11 @@ void setup()
 void loop()
 {
   //nuffing
+}
+
+float readCurrent()      //Reads the INA219 current and corrects it with currentCal
+{
+  return ina219.getCurrent_mA() * currentCal;
 }
 
 void testMode()
@@ -226,7 +232,7 @@ void testBattery()    //This is the main test function.
 {
   int cycleMillis = 0;
   int dacv = 0;
-  if (amp < 400) {
+  if (amp < 360) {
     ina219.setCalibration_16V_400mA();      //Using the high precision mode when the test current is low.
   }
   loadvoltage = (ina219.getBusVoltage_V() + (ina219.getShuntVoltage_mV() / 1000));      //This tests if the battery is actually charged enough for the test.
@@ -248,11 +254,11 @@ void testBattery()    //This is the main test function.
     if (!sdMissing) {             //The "!" makes something negative. In this case it means "if SD is not missing" or "sdMissing == 0".
       logInit();                  //This function creates a new logfile on the SD card if it's present.
     }
-    for (ina219.getCurrent_mA(); ina219.getCurrent_mA() < (amp - 5); dacv++) {      //This ramps up the DAC voltage until the current through the MOSFET is slightly bellow the desired value.
+    for (readCurrent(); readCurrent() < (amp - 5); dacv++) {      //This ramps up the DAC voltage until the current through the MOSFET is slightly bellow the desired value.
       dac.setVoltage(dacv, false);
     }
     delay(25);
-    for (ina219.getCurrent_mA(); ina219.getCurrent_mA() < amp; dacv++) {      //This slowly ramps up the DAC voltage until the desired current through the MOSFET is reached.
+    for (readCurrent(); readCurrent() < amp; dacv++) {      //This slowly ramps up the DAC voltage until the desired current through the MOSFET is reached.
       dac.setVoltage(dacv, false);
       delay(25);
     }
@@ -262,7 +268,7 @@ void testBattery()    //This is the main test function.
     while (loadvoltage > endVoltage) {
       cycleMillis = millis() - prevMillis;     //cycleMillis is the time the last cycle took
       prevMillis = millis();
-      current_mA = ina219.getCurrent_mA();
+      current_mA = readCurrent();
       loadvoltage = (ina219.getBusVoltage_V() + (ina219.getShuntVoltage_mV() / 1000));
       power_mW = current_mA * loadvoltage;
       capacity_mAh = capacity_mAh + (current_mA * cycleMillis / 3600000.0);     //The capacity is added up durring the test
@@ -276,11 +282,11 @@ void testBattery()    //This is the main test function.
         logLog();                                                                               //Initially I recorded a datapoint every cycle, but this lead to an unnecessarily high ammount of datapoints.
         sdTime = millis();
       }
-      if (ina219.getCurrent_mA() < (amp - 1)) {
+      if (readCurrent() < (amp - 1)) {
         dacv++;
         dac.setVoltage(dacv, false);
       }
-      if (ina219.getCurrent_mA() > (amp + 1)) {
+      if (readCurrent() > (amp + 1)) {
         dacv--;
         dac.setVoltage(dacv, false);
       }
