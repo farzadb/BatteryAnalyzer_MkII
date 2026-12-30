@@ -1051,7 +1051,10 @@ F 12 "Active" H 3950 4450 60  0001 L CNN "Status"
 	1    0    0    -1  
 $EndComp
 Wire Wire Line
-	4150 3250 4650 3250
+	4150 3250 4400 3250
+Connection ~ 4400 3250
+Wire Wire Line
+	4400 3250 4650 3250
 Wire Wire Line
 	2700 2700 3750 2700
 Wire Wire Line
@@ -1150,4 +1153,97 @@ Wire Wire Line
 	3150 3300 3150 3650
 Text Label 3050 3000 0    60   ~ 0
 20(SDA)
+$Comp
+L Connector:TestPoint TP1
+U 1 1 6954A001
+P 4300 1900
+F 0 "TP1" H 4300 2175 50  0000 C CNN
+F 1 "GND" H 4300 2090 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 4500 1900 50  0001 C CNN
+F 3 "~" H 4500 1900 50  0001 C CNN
+	1    4300 1900
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP2
+U 1 1 6954A002
+P 3600 1900
+F 0 "TP2" H 3600 2175 50  0000 C CNN
+F 1 "+5V" H 3600 2090 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 3800 1900 50  0001 C CNN
+F 3 "~" H 3800 1900 50  0001 C CNN
+	1    3600 1900
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP3
+U 1 1 6954A003
+P 4400 3250
+F 0 "TP3" H 4400 3525 50  0000 C CNN
+F 1 "DAC" H 4400 3440 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 4600 3250 50  0001 C CNN
+F 3 "~" H 4600 3250 50  0001 C CNN
+	1    4400 3250
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP4
+U 1 1 6954A004
+P 5350 3350
+F 0 "TP4" H 5375 3625 50  0000 C CNN
+F 1 "OPAMP" H 5375 3540 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 5550 3350 50  0001 C CNN
+F 3 "~" H 5550 3350 50  0001 C CNN
+	1    5350 3350
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP5
+U 1 1 6954A005
+P 5850 3350
+F 0 "TP5" H 5850 3625 50  0000 C CNN
+F 1 "GATE" H 5850 3540 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 6050 3350 50  0001 C CNN
+F 3 "~" H 6050 3350 50  0001 C CNN
+	1    5850 3350
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP6
+U 1 1 6954A006
+P 5750 4200
+F 0 "TP6" H 5750 4475 50  0000 C CNN
+F 1 "SENSE" H 5750 4390 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 5950 4200 50  0001 C CNN
+F 3 "~" H 5950 4200 50  0001 C CNN
+	1    5750 4200
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	3600 1900 3800 1900
+$Comp
+L power:+5V #PWR0150
+U 1 1 6954A101
+P 3800 1900
+F 0 "#PWR0150" H 3800 1750 50  0001 C CNN
+F 1 "+5V" H 3815 2073 50  0000 C CNN
+F 2 "" H 3800 1900 50  0001 C CNN
+F 3 "" H 3800 1900 50  0001 C CNN
+	1    3800 1900
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	4300 1900 4500 1900
+$Comp
+L power:GND #PWR0151
+U 1 1 6954A102
+P 4500 1900
+F 0 "#PWR0151" H 4500 1650 50  0001 C CNN
+F 1 "GND" H 4505 1727 50  0000 C CNN
+F 2 "" H 4500 1900 50  0001 C CNN
+F 3 "" H 4500 1900 50  0001 C CNN
+	1    4500 1900
+	1    0    0    -1  
+$EndComp
+Connection ~ 5850 3350
 $EndSCHEMATC
