@@ -5,3 +5,7 @@
 # Old-format rescue files, not used by the current schematic
 *-rescue.lib
 *-rescue.dcm
+
+# KiCad lock files and symbol table backup
+*.lck
+sym-lib-table.bak
