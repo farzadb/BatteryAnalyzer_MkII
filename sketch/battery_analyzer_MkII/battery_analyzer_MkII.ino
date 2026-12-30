@@ -18,9 +18,14 @@
 #define buttonPinDn 11
 #define buttonPinOk 10
 #define logInterval  1000       //The time between measurements
-#define sdInterval 15000        //The time between datapoints collected for the SD card
-#define syncInterval 180000     //How often data will be written to the SD card
+#define sdInterval 1000         //The time between datapoints collected for the SD card. Use multiples of logInterval
 #define SD_CS 48
+#define DAC_MAX 4095            //The MCP4725 is a 12 bit DAC, higher values would wrap around to 0
+#define cutoffDefault 3000      //LiIon cutoff voltage in mV, adjustable before the test
+#define cutoffMin 2600          //Lowest selectable LiIon cutoff in mV
+#define cutoffMax 3500          //Highest selectable LiIon cutoff in mV
+#define cutoffStep 50           //Change per button press in mV
+#define currentCal 0.926        //This INA219 board reads 8% high. True current = reading x currentCal
 float current_mA = 0;
 float power_mW = 0;
 float loadvoltage = 0;
@@ -34,9 +39,9 @@ byte hPassed = 0;
 float endVoltage;
 byte mode = 1;
 int amp = 300;
-unsigned long syncTime = 0;
 unsigned long sdTime = 0;
 bool sdMissing = 0;
+bool sdError = 0;               //A card is present, but the logfile could not be created or written
 
 Adafruit_MCP4725 dac;
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
@@ -45,21 +50,29 @@ File logfile;
 
 void setup()
 {
+  Serial.begin(9600);
+  delay(1000);
+  Serial.println("Starting ...");
+  Serial.println(F("Build: " __DATE__ " " __TIME__));     //Shows which build is on the board
   pinMode(buttonPinUp, INPUT_PULLUP);
   pinMode(buttonPinDn, INPUT_PULLUP);
   pinMode(buttonPinOk, INPUT_PULLUP);
   display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   dac.begin(0x60);
-  dac.setVoltage(0, false);
+  dac.setVoltage(0, true);
   if (!SD.begin(SD_CS)) {
     sdMissing = 1;            //Checking if a SD card is present
   }
+  Serial.println(sdMissing ? F("SD: no card") : F("SD: card OK"));
   ina219.begin();     // Initialize the INA219. By default the initialization will use the largest range (32V, 2A).
   // To use a slightly lower 32V, 1A range (higher precision on amps):
   ina219.setCalibration_32V_1A();
   // Or to use a lower 16V, 400mA range (higher precision on volts and amps):
   //ina219.setCalibration_16V_400mA();
   testMode();     //Starting the mode selection subroutine (I always wanted to use that word :D)
+  if (mode == 3) {
+    testCutoff();   //Starting the cutoff voltage selection (LiIon only)
+  }
   testAmp();      //Starting the test current selection
   testBattery();  //Starting the battery test
 }
@@ -67,6 +80,11 @@ void setup()
 void loop()
 {
   //nuffing
+}
+
+float readCurrent()      //Reads the INA219 current and corrects it with currentCal
+{
+  return ina219.getCurrent_mA() * currentCal;
 }
 
 void testMode()
@@ -95,7 +113,7 @@ void testMode()
       }
       else
       {
-        endVoltage = 2.8;     //LiPo batteries (one cell)
+        endVoltage = cutoffDefault / 1000.0;     //LiPo batteries (one cell), adjusted in testCutoff
         break;
       }
     }
@@ -137,6 +155,48 @@ void testMode()
     }
     lastButtonState2 = reading2;
   }
+}
+
+void testCutoff()      //In this function the LiIon cutoff voltage is set.
+{
+  int cutoff = cutoffDefault;     //In mV, whole numbers avoid rounding errors
+  while (1) {
+    cutoffDisplay(cutoff);
+    if (digitalRead(buttonPinOk) == LOW) {
+      while (digitalRead(buttonPinOk) == LOW) {     //Waiting for the release, otherwise testAmp would be skipped
+        delay(50);
+      }
+      break;
+    }
+    if (digitalRead(buttonPinUp) == LOW) {
+      cutoff = adjustCutoff(buttonPinUp, cutoffStep, cutoff);
+    }
+    if (digitalRead(buttonPinDn) == LOW) {
+      cutoff = adjustCutoff(buttonPinDn, -cutoffStep, cutoff);
+    }
+  }
+  endVoltage = cutoff / 1000.0;
+  Serial.print(F("Cutoff voltage: "));
+  Serial.println(endVoltage);
+}
+
+int adjustCutoff(byte pin, int change, int cutoff)     //One step per press, holding the button for 750ms+ keeps changing the value
+{
+  unsigned long tPressed = millis();
+  bool hold = 0;
+  delay(5);                                       //Debounce delay
+  while (digitalRead(pin) == LOW) {
+    if (millis() - tPressed >= 750) {
+      hold = 1;
+      cutoff = constrain(cutoff + change, cutoffMin, cutoffMax);
+      cutoffDisplay(cutoff);
+      delay(100);
+    }
+  }
+  if (!hold) {
+    cutoff = constrain(cutoff + change, cutoffMin, cutoffMax);
+  }
+  return cutoff;
 }
 
 void testAmp()      //In this function the test current is set.
@@ -226,10 +286,14 @@ void testBattery()    //This is the main test function.
 {
   int cycleMillis = 0;
   int dacv = 0;
-  if (amp < 400) {
+  if (amp < 360) {
     ina219.setCalibration_16V_400mA();      //Using the high precision mode when the test current is low.
   }
+
   loadvoltage = (ina219.getBusVoltage_V() + (ina219.getShuntVoltage_mV() / 1000));      //This tests if the battery is actually charged enough for the test.
+  Serial.print("Start voltage: ");
+  Serial.println(loadvoltage);
+
   if (endVoltage >= loadvoltage)
   {
     dac.setVoltage(0, false);
@@ -245,25 +309,43 @@ void testBattery()    //This is the main test function.
   }
   else
   {
+    sdMissing = !SD.begin(SD_CS);   //Checking the card again, in case it was inserted or swapped after power-up
     if (!sdMissing) {             //The "!" makes something negative. In this case it means "if SD is not missing" or "sdMissing == 0".
       logInit();                  //This function creates a new logfile on the SD card if it's present.
     }
-    for (ina219.getCurrent_mA(); ina219.getCurrent_mA() < (amp - 5); dacv++) {      //This ramps up the DAC voltage until the current through the MOSFET is slightly bellow the desired value.
+    else {
+      Serial.println(F("SD: no card, test will not be logged"));
+    }
+    for (readCurrent(); readCurrent() < (amp - 5); dacv++) {      //This ramps up the DAC voltage until the current through the MOSFET is slightly bellow the desired value.
+      if (dacv > DAC_MAX) {       //The battery can't deliver the selected current
+        rampFailed();
+        return;
+      }
       dac.setVoltage(dacv, false);
+      Serial.println(dacv);
     }
     delay(25);
-    for (ina219.getCurrent_mA(); ina219.getCurrent_mA() < amp; dacv++) {      //This slowly ramps up the DAC voltage until the desired current through the MOSFET is reached.
+    for (readCurrent(); readCurrent() < amp; dacv++) {      //This slowly ramps up the DAC voltage until the desired current through the MOSFET is reached.
+      if (dacv > DAC_MAX) {       //The battery can't deliver the selected current
+        rampFailed();
+        return;
+      }
       dac.setVoltage(dacv, false);
+      Serial.println(dacv);
       delay(25);
     }
 
+    Serial.print("Final DAC v: ");
+    Serial.println(dacv);
+    
     startMillis = millis();     //This records the time the actual test starts.
     prevMillis = startMillis;   //prevMillis is the time the last measuremant was taken
     while (loadvoltage > endVoltage) {
       cycleMillis = millis() - prevMillis;     //cycleMillis is the time the last cycle took
       prevMillis = millis();
-      current_mA = ina219.getCurrent_mA();
+      current_mA = readCurrent();
       loadvoltage = (ina219.getBusVoltage_V() + (ina219.getShuntVoltage_mV() / 1000));
+      Serial.println(loadvoltage);
       power_mW = current_mA * loadvoltage;
       capacity_mAh = capacity_mAh + (current_mA * cycleMillis / 3600000.0);     //The capacity is added up durring the test
       capacity_mWh = capacity_mWh + (current_mA * loadvoltage * cycleMillis / 3600000.0);     //3600000 is the number of milliseconds in a hour
@@ -272,15 +354,15 @@ void testBattery()    //This is the main test function.
       hPassed = ((prevMillis - startMillis) / 3600000);
 
       testDisplay();      //This function displays the collected data on the OLED screen
-      if ((millis() >= sdTime + sdInterval && !sdMissing) || (sdTime == 0 && !sdMissing)) {     //This writes a datapoint to the SD card every "sdInterval" milliseconds if a card is present. sdTime == 0 is for the very first datapoint at 0 seconds.
+      if (!sdMissing && !sdError && (prevMillis - sdTime >= sdInterval - logInterval / 2 || sdTime == 0)) {     //This writes a datapoint to the SD card every "sdInterval" milliseconds if a card is present. sdTime == 0 is for the very first datapoint at 0 seconds.
         logLog();                                                                               //Initially I recorded a datapoint every cycle, but this lead to an unnecessarily high ammount of datapoints.
-        sdTime = millis();
+        sdTime = prevMillis;     //Counting from the start of the cycle (with half a cycle of tolerance above), so the time spent writing doesn't cause skipped datapoints
       }
-      if (ina219.getCurrent_mA() < (amp - 1)) {
+      if (readCurrent() < (amp - 1) && dacv < DAC_MAX) {
         dacv++;
         dac.setVoltage(dacv, false);
       }
-      if (ina219.getCurrent_mA() > (amp + 1)) {
+      if (readCurrent() > (amp + 1)) {
         dacv--;
         dac.setVoltage(dacv, false);
       }
@@ -288,7 +370,7 @@ void testBattery()    //This is the main test function.
       delay((logInterval - 1) - (millis() % logInterval));      //This little calculation makes sure a cycle always takes the same ammount of time
     }
   }
-  if (!sdMissing) {                       //As soon as the end voltage is reached and the while loop ends a last datapoint is recorded if a SD card is present
+  if (!sdMissing && !sdError && sdTime != prevMillis) {     //As soon as the end voltage is reached and the while loop ends a last datapoint is recorded if a SD card is present and the loop has not already logged it
     logLog();
   }
   dac.setVoltage(0, false);               //"Turn off" the MOSFET to prevent overdischarge
@@ -296,6 +378,25 @@ void testBattery()    //This is the main test function.
   display.setTextSize(1);                 //A text on the OLED indicates the end of the test. The display id not cleared, so the last measurment stays displayed.
   display.setCursor(0, 57);
   display.println(F("Test finished"));
+  display.display();
+}
+
+void rampFailed()     //Ends the test if the selected current can't be reached even with the MOSFET fully on
+{
+  dac.setVoltage(0, false);               //Turn off the load first
+  logfile.close();
+  Serial.println(F("Test stopped: battery can't reach the selected current"));
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Current"));
+  display.println(F("too high"));
+  display.setTextSize(1);
+  display.setCursor(0, 40);
+  display.println(F("Battery can't reach"));
+  display.print(amp);
+  display.println(F("mA"));
   display.display();
 }
 
@@ -330,6 +431,25 @@ void modeDisplay()        //This is the display for the test mode selection (bat
   display.println(F("LiIon Bat. (3.6-3.8V)"));
   if (sdMissing) {
     display.setTextColor(WHITE);
+    display.setCursor(0, 57);
+    display.print(F("No SD card!"));
+  }
+  display.display();
+}
+
+void cutoffDisplay(int cutoff)        //This is the display for the LiIon cutoff voltage selection
+{
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Cutoff V"));
+  display.setCursor(0, 25);
+  display.print(cutoff / 1000.0);
+  display.print(F("V"));
+
+  if (sdMissing) {
+    display.setTextSize(1);
     display.setCursor(0, 57);
     display.print(F("No SD card!"));
   }
@@ -397,12 +517,17 @@ void testDisplay()                  //This function displays the collected data 
     display.setCursor(0, 49);
     display.print(F("No SD card!"));
   }
+  else if (sdError) {
+    display.setCursor(0, 49);
+    display.print(F("SD error! No log"));
+  }
   display.display();
 }
 
 void logInit()
 {
   // create a new logfile
+  sdError = 0;
   char filename[] = "LOGGER00.CSV";
   for (uint8_t i = 0; i < 100; i++) {
     filename[6] = i / 10 + '0';           //These two lines replace the 00 in LOGGER00.CSV with rising numbers if a file already exists
@@ -412,15 +537,25 @@ void logInit()
       break;  // leave the loop!
     }
   }
+  if (!logfile) {         //Creating the file failed, or LOGGER00 to LOGGER99 are all used
+    sdError = 1;
+    Serial.println(F("SD error: can't create logfile (card fault, or LOGGER00-99 all used)"));
+    return;
+  }
   logfile.println(F("millis,voltage,current,power,capacity,energy"));     //This writes the first line to the logfile to name the columns
   logfile.flush();        //This command actually saves the data on the SD card
+  checkLogWrite();
+  if (!sdError) {
+    Serial.print(F("SD: logging to "));
+    Serial.println(filename);
+  }
 }
 
 void logLog()     //This function saves the collected data on the SD card
 {
   logfile.print(prevMillis - startMillis);        // milliseconds since start
   logfile.print(", ");                            //A CSV file is a text file with Comma Separated Values. A spreadsheet program will assign every comma separated value to a new column.
-  logfile.print(loadvoltage);
+  logfile.print(loadvoltage, 3);                  //3 decimals, the INA219 measures in 4mV steps
   logfile.print(", ");
   logfile.print(current_mA);
   logfile.print(", ");
@@ -432,9 +567,17 @@ void logLog()     //This function saves the collected data on the SD card
 
   logfile.println();                              //A line break will start a new row in a spreadsheet
 
-  if ((millis() - syncTime) < syncInterval) return;
-  syncTime = millis();
-  logfile.flush();
+  logfile.flush();                                //Saving every row, so a power cut only loses the data since the last one
+  checkLogWrite();
+}
+
+void checkLogWrite()     //Reports a failed write and stops logging
+{
+  if (logfile.getWriteError()) {
+    sdError = 1;
+    Serial.println(F("SD error: writing to the logfile failed"));
+    logfile.close();
+  }
 }
 
 
