@@ -1,0 +1,7 @@
+# KiCad automatic backups and personal view settings
+*-backups/
+*.kicad_prl
+
+# Old-format rescue files, not used by the current schematic
+*-rescue.lib
+*-rescue.dcm
