@@ -8,6 +8,7 @@
 #include <Wire.h>
 #include <SPI.h>
 #include <SD.h>
+#include <EEPROM.h>
 #include <Adafruit_INA219.h>
 #include <Adafruit_SSD1306.h>
 #include <Adafruit_MCP4725.h>
@@ -25,7 +26,11 @@
 #define cutoffMin 2600          //Lowest selectable LiIon cutoff in mV
 #define cutoffMax 3500          //Highest selectable LiIon cutoff in mV
 #define cutoffStep 50           //Change per button press in mV
-#define currentCal 0.926        //This INA219 board reads 8% high. True current = reading x currentCal
+#define calDefault 0.988        //Current calibration, used until one is saved from the menu
+#define calMin 0.8              //Lowest calibration
+#define calMax 1.2              //Highest calibration
+#define calStep 0.001           //Change per button press
+#define calCurrent 500          //Current during the calibration in mA
 float current_mA = 0;
 float power_mW = 0;
 float loadvoltage = 0;
@@ -42,6 +47,7 @@ int amp = 300;
 unsigned long sdTime = 0;
 bool sdMissing = 0;
 bool sdError = 0;               //A card is present, but the logfile could not be created or written
+float currentCal;               //True current = INA219 reading x currentCal
 
 Adafruit_MCP4725 dac;
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
@@ -69,6 +75,7 @@ void setup()
   ina219.setCalibration_32V_1A();
   // Or to use a lower 16V, 400mA range (higher precision on volts and amps):
   //ina219.setCalibration_16V_400mA();
+  loadCalibration();
   testMode();     //Starting the mode selection subroutine (I always wanted to use that word :D)
   if (mode == 3) {
     testCutoff();   //Starting the cutoff voltage selection (LiIon only)
@@ -85,6 +92,16 @@ void loop()
 float readCurrent()      //Reads the INA219 current and corrects it with currentCal
 {
   return ina219.getCurrent_mA() * currentCal;
+}
+
+void loadCalibration()      //Reads the calibration that was saved from the menu
+{
+  EEPROM.get(0, currentCal);
+  if (!(currentCal >= calMin && currentCal <= calMax)) {      //Nothing has been saved yet
+    currentCal = calDefault;
+  }
+  Serial.print(F("Calibration: "));
+  Serial.println(currentCal, 3);
 }
 
 void testMode()
@@ -111,6 +128,10 @@ void testMode()
         endVoltage = 1.0;     //NiMh batteries
         break;
       }
+      else if (mode == 4)
+      {
+        calibrateCurrent();   //Comes back to this menu when it's done
+      }
       else
       {
         endVoltage = cutoffDefault / 1000.0;     //LiPo batteries (one cell), adjusted in testCutoff
@@ -130,7 +151,7 @@ void testMode()
           mode--;
           if (mode == 0)
           {
-            mode = 3;
+            mode = 4;
           }
         }
       }
@@ -146,7 +167,7 @@ void testMode()
         buttonState2 = reading2;
         if (buttonState2 == LOW) {
           mode++;
-          if (mode >= 4)
+          if (mode >= 5)
           {
             mode = 1;
           }
@@ -155,6 +176,54 @@ void testMode()
     }
     lastButtonState2 = reading2;
   }
+}
+
+void calibrateCurrent()     //Holds a steady current, so the reading can be matched to a meter in line with the battery
+{
+  int dacv = 0;
+  while (readCurrent() < calCurrent) {      //This ramps up the DAC voltage until the current is reached
+    if (batteryLow() || dacv >= DAC_MAX) {
+      calibrationFailed();
+      return;
+    }
+    dacv++;
+    dac.setVoltage(dacv, false);
+  }
+
+  while (digitalRead(buttonPinOk) == HIGH) {      //The DAC stays put here, so only the reading changes and not the real current
+    if (batteryLow()) {
+      calibrationFailed();
+      return;
+    }
+    calDisplay();
+    if (digitalRead(buttonPinUp) == LOW) {
+      currentCal = constrain(currentCal + calStep, calMin, calMax);
+      delay(200);                                 //One step per press, holding the button keeps changing the value
+    }
+    if (digitalRead(buttonPinDn) == LOW) {
+      currentCal = constrain(currentCal - calStep, calMin, calMax);
+      delay(200);
+    }
+  }
+
+  dac.setVoltage(0, false);
+  EEPROM.put(0, currentCal);
+  Serial.print(F("Calibration saved: "));
+  Serial.println(currentCal, 3);
+  calMessage(F("Saved"));
+}
+
+bool batteryLow()     //This is also true if no battery is connected
+{
+  loadvoltage = (ina219.getBusVoltage_V() + (ina219.getShuntVoltage_mV() / 1000));
+  return loadvoltage < cutoffDefault / 1000.0;
+}
+
+void calibrationFailed()      //Turns off the load and goes back to the last saved calibration
+{
+  dac.setVoltage(0, false);
+  loadCalibration();
+  calMessage(F("Use a\ncharged\nLiIon"));
 }
 
 void testCutoff()      //In this function the LiIon cutoff voltage is set.
@@ -429,12 +498,54 @@ void modeDisplay()        //This is the display for the test mode selection (bat
     display.setTextColor(WHITE);
   }
   display.println(F("LiIon Bat. (3.6-3.8V)"));
+  if (mode == 4) {
+    display.setTextColor(BLACK, WHITE);
+  }
+  else {
+    display.setTextColor(WHITE);
+  }
+  display.println(F("Calibrate current    "));
   if (sdMissing) {
     display.setTextColor(WHITE);
     display.setCursor(0, 57);
     display.print(F("No SD card!"));
   }
   display.display();
+}
+
+void calDisplay()         //This is the display for the current calibration
+{
+  float current = 0;
+  for (byte i = 0; i < 20; i++) {       //An average is steadier than a single reading
+    current += readCurrent() / 20;
+  }
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Calibrate"));
+  display.setCursor(0, 20);
+  display.print(current, 1);
+  display.print(F("mA"));
+  display.setTextSize(1);
+  display.setCursor(0, 42);
+  display.print(F("Up/Down: match meter"));
+  display.setCursor(0, 57);
+  display.print(F("Cal "));
+  display.print(currentCal, 3);
+  display.print(F("   OK: save"));
+  display.display();
+}
+
+void calMessage(const __FlashStringHelper *text)      //Shows how the calibration ended
+{
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 0);
+  display.print(text);
+  display.display();
+  delay(2000);
 }
 
 void cutoffDisplay(int cutoff)        //This is the display for the LiIon cutoff voltage selection
