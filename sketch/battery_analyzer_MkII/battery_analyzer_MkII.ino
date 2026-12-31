@@ -22,6 +22,8 @@
 #define sdInterval 1000         //The time between datapoints collected for the SD card. Use multiples of logInterval
 #define SD_CS 48
 #define DAC_MAX 4095            //The MCP4725 is a 12 bit DAC, higher values would wrap around to 0
+#define maxOver 30              //The load is stopped if the current is this many mA too high
+#define maxDrift 50             //It's also stopped if the DAC has moved this many steps since the start of the test, because then the load isn't following it
 #define cutoffDefault 3000      //LiIon cutoff voltage in mV, adjustable before the test
 #define cutoffMin 2600          //Lowest selectable LiIon cutoff in mV
 #define cutoffMax 3500          //Highest selectable LiIon cutoff in mV
@@ -195,6 +197,9 @@ void calibrateCurrent()     //Holds a steady current, so the reading can be matc
       calibrationFailed();
       return;
     }
+    if (currentAbove(calCurrent * 1.5)) {     //Changing the calibration can't raise the reading this far
+      loadFault();
+    }
     calDisplay();
     if (digitalRead(buttonPinUp) == LOW) {
       currentCal = constrain(currentCal + calStep, calMin, calMax);
@@ -206,7 +211,7 @@ void calibrateCurrent()     //Holds a steady current, so the reading can be matc
     }
   }
 
-  dac.setVoltage(0, false);
+  loadOff();
   EEPROM.put(0, currentCal);
   Serial.print(F("Calibration saved: "));
   Serial.println(currentCal, 3);
@@ -221,7 +226,7 @@ bool batteryLow()     //This is also true if no battery is connected
 
 void calibrationFailed()      //Turns off the load and goes back to the last saved calibration
 {
-  dac.setVoltage(0, false);
+  loadOff();
   loadCalibration();
   calMessage(F("Use a\ncharged\nLiIon"));
 }
@@ -406,6 +411,7 @@ void testBattery()    //This is the main test function.
 
     Serial.print("Final DAC v: ");
     Serial.println(dacv);
+    int startDac = dacv;        //The DAC should stay close to this during the whole test
     
     startMillis = millis();     //This records the time the actual test starts.
     prevMillis = startMillis;   //prevMillis is the time the last measuremant was taken
@@ -427,11 +433,14 @@ void testBattery()    //This is the main test function.
         logLog();                                                                               //Initially I recorded a datapoint every cycle, but this lead to an unnecessarily high ammount of datapoints.
         sdTime = prevMillis;     //Counting from the start of the cycle (with half a cycle of tolerance above), so the time spent writing doesn't cause skipped datapoints
       }
+      if (currentAbove(amp + maxOver) || abs(dacv - startDac) > maxDrift) {
+        loadFault();
+      }
       if (readCurrent() < (amp - 1) && dacv < DAC_MAX) {
         dacv++;
         dac.setVoltage(dacv, false);
       }
-      if (readCurrent() > (amp + 1)) {
+      if (readCurrent() > (amp + 1) && dacv > 0) {      //Below 0 the DAC would wrap around to its maximum
         dacv--;
         dac.setVoltage(dacv, false);
       }
@@ -442,7 +451,7 @@ void testBattery()    //This is the main test function.
   if (!sdMissing && !sdError && sdTime != prevMillis) {     //As soon as the end voltage is reached and the while loop ends a last datapoint is recorded if a SD card is present and the loop has not already logged it
     logLog();
   }
-  dac.setVoltage(0, false);               //"Turn off" the MOSFET to prevent overdischarge
+  loadOff();                              //"Turn off" the MOSFET to prevent overdischarge
   logfile.close();                        //The logfile on the SD card is saved and closed
   display.setTextSize(1);                 //A text on the OLED indicates the end of the test. The display id not cleared, so the last measurment stays displayed.
   display.setCursor(0, 57);
@@ -450,9 +459,42 @@ void testBattery()    //This is the main test function.
   display.display();
 }
 
-void rampFailed()     //Ends the test if the selected current can't be reached even with the MOSFET fully on
+bool currentAbove(int limit)      //Two readings in a row, so a single bad one doesn't stop the test
+{
+  return readCurrent() > limit && readCurrent() > limit;
+}
+
+void loadOff()     //Turns off the load and checks that it really is off
+{
+  dac.setVoltage(0, false);
+  delay(100);
+  if (currentAbove(maxOver)) {
+    loadFault();
+  }
+}
+
+void loadFault()     //Stops everything if the current runs away or the load doesn't follow the DAC anymore
 {
   dac.setVoltage(0, false);               //Turn off the load first
+  logfile.close();
+  Serial.println(F("Stopped: the load is out of control"));
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(0, 0);
+  display.println(F("Unplug the"));
+  display.println(F("battery!"));
+  display.setTextSize(1);
+  display.setCursor(0, 40);
+  display.println(F("The load is out of"));
+  display.println(F("control"));
+  display.display();
+  while (1);                              //Only a reset leaves this screen, because the load could still be on
+}
+
+void rampFailed()     //Ends the test if the selected current can't be reached even with the MOSFET fully on
+{
+  loadOff();                              //Turn off the load first
   logfile.close();
   Serial.println(F("Test stopped: battery can't reach the selected current"));
   display.clearDisplay();
