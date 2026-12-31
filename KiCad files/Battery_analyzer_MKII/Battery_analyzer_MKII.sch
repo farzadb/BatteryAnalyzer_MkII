@@ -521,8 +521,8 @@ L Device:R R4
 U 1 1 5E9301D3
 P 5750 4350
 F 0 "R4" H 5680 4304 50  0000 R CNN
-F 1 "1R 2W" H 5680 4395 50  0000 R CNN
-F 2 "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P15.24mm_Horizontal" V 5680 4350 50  0001 C CNN
+F 1 "1R 3W" H 5680 4395 50  0000 R CNN
+F 2 "Resistor_THT:R_Axial_DIN0516_L15.5mm_D5.0mm_P20.32mm_Horizontal" V 5680 4350 50  0001 C CNN
 F 3 "~" H 5750 4350 50  0001 C CNN
 	1    5750 4350
 	-1   0    0    1   
@@ -556,6 +556,27 @@ F 3 "~" H 5600 3350 50  0001 C CNN
 	1    5600 3350
 	0    -1   -1   0   
 $EndComp
+$Comp
+L Device:R R6
+U 1 1 69570006
+P 5650 3650
+F 0 "R6" H 5720 3696 50  0000 L CNN
+F 1 "10k" H 5720 3605 50  0000 L CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" V 5580 3650 50  0001 C CNN
+F 3 "~" H 5650 3650 50  0001 C CNN
+	1    5650 3650
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	5850 3350 5850 3450
+Wire Wire Line
+	5850 3450 5650 3450
+Wire Wire Line
+	5650 3450 5650 3500
+Wire Wire Line
+	5650 3800 5650 3850
+Wire Wire Line
+	5650 3850 5350 3850
 Wire Wire Line
 	5750 3350 5850 3350
 $Comp
