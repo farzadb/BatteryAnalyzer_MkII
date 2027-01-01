@@ -985,7 +985,7 @@ U 1 1 69570010
 P 3000 5400
 F 0 "H1" H 3100 5446 50  0000 L CNN
 F 1 "OLED standoff" H 3100 5355 50  0000 L CNN
-F 2 "MountingHole:MountingHole_2.7mm_M2.5" H 3000 5400 50  0001 C CNN
+F 2 "MountingHole:MountingHole_3mm" H 3000 5400 50  0001 C CNN
 F 3 "~" H 3000 5400 50  0001 C CNN
 	1    3000 5400
 	1    0    0    -1  
@@ -996,7 +996,7 @@ U 1 1 69570020
 P 4000 5400
 F 0 "H2" H 4100 5446 50  0000 L CNN
 F 1 "OLED standoff" H 4100 5355 50  0000 L CNN
-F 2 "MountingHole:MountingHole_2.7mm_M2.5" H 4000 5400 50  0001 C CNN
+F 2 "MountingHole:MountingHole_3mm" H 4000 5400 50  0001 C CNN
 F 3 "~" H 4000 5400 50  0001 C CNN
 	1    4000 5400
 	1    0    0    -1  
