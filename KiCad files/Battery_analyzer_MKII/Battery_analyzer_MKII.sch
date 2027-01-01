@@ -538,6 +538,149 @@ F 3 "http://www.irf.com/product-info/datasheets/data/irlz44n.pdf" H 6050 3350 50
 	1    6050 3350
 	1    0    0    -1  
 $EndComp
+$Comp
+L Transistor_FET:IRLZ44N Q2
+U 1 1 69570500
+P 5900 4900
+F 0 "Q2" H 6104 4946 50  0000 L CNN
+F 1 "IRLZ44N" H 6104 4855 50  0000 L CNN
+F 2 "Package_TO_SOT_THT:TO-220-3_Vertical" H 6150 4825 50  0001 L CIN
+F 3 "http://www.irf.com/product-info/datasheets/data/irlz44n.pdf" H 5900 4900 50  0001 L CNN
+	1    5900 4900
+	1    0    0    -1  
+$EndComp
+$Comp
+L Amplifier_Operational:TLV2372 U2
+U 2 1 69570590
+P 4950 4900
+F 0 "U2" H 5100 4800 50  0000 C CNN
+F 1 "TLV2372" H 5050 4650 50  0000 C CNN
+F 2 "Package_DIP:DIP-8_W7.62mm_Socket" H 4950 4900 50  0001 C CNN
+F 3 "http://www.ti.com/lit/ds/symlink/tlv2375.pdf" H 4950 4900 50  0001 C CNN
+	2    4950 4900
+	1    0    0    1   
+$EndComp
+$Comp
+L Device:R R9
+U 1 1 69570510
+P 4550 4650
+F 0 "R9" H 4620 4696 50  0000 L CNN
+F 1 "1M" H 4620 4605 50  0000 L CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" V 4480 4650 50  0001 C CNN
+F 3 "~" H 4550 4650 50  0001 C CNN
+	1    4550 4650
+	1    0    0    -1  
+$EndComp
+$Comp
+L Device:R R10
+U 1 1 69570520
+P 4250 4800
+F 0 "R10" V 4043 4800 50  0000 C CNN
+F 1 "100k" V 4134 4800 50  0000 C CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" V 4180 4800 50  0001 C CNN
+F 3 "~" H 4250 4800 50  0001 C CNN
+	1    4250 4800
+	0    1    1    0   
+$EndComp
+$Comp
+L Device:R R11
+U 1 1 69570530
+P 4250 5000
+F 0 "R11" V 4366 5000 50  0000 C CNN
+F 1 "100k" V 4457 5000 50  0000 C CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P15.24mm_Horizontal" V 4180 5000 50  0001 C CNN
+F 3 "~" H 4250 5000 50  0001 C CNN
+	1    4250 5000
+	0    1    1    0   
+$EndComp
+$Comp
+L Device:R R12
+U 1 1 69570540
+P 5500 5050
+F 0 "R12" H 5570 5096 50  0000 L CNN
+F 1 "10k" H 5570 5005 50  0000 L CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" V 5430 5050 50  0001 C CNN
+F 3 "~" H 5500 5050 50  0001 C CNN
+	1    5500 5050
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP9
+U 1 1 69570550
+P 5375 4900
+F 0 "TP9" H 5375 5175 50  0000 C CNN
+F 1 "Q2 GATE" H 5375 5090 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 5575 4900 50  0001 C CNN
+F 3 "~" H 5575 4900 50  0001 C CNN
+	1    5375 4900
+	1    0    0    -1  
+$EndComp
+$Comp
+L power:GND #PWR0153
+U 1 1 69570560
+P 6000 5100
+F 0 "#PWR0153" H 6000 4850 50  0001 C CNN
+F 1 "GND" H 6005 4927 50  0000 C CNN
+F 2 "" H 6000 5100 50  0001 C CNN
+F 3 "" H 6000 5100 50  0001 C CNN
+	1    6000 5100
+	1    0    0    -1  
+$EndComp
+$Comp
+L power:+5V #PWR0154
+U 1 1 69570570
+P 4550 4500
+F 0 "#PWR0154" H 4550 4350 50  0001 C CNN
+F 1 "+5V" H 4565 4673 50  0000 C CNN
+F 2 "" H 4550 4500 50  0001 C CNN
+F 3 "" H 4550 4500 50  0001 C CNN
+	1    4550 4500
+	1    0    0    -1  
+$EndComp
+$Comp
+L power:GND #PWR0155
+U 1 1 69570580
+P 5500 5200
+F 0 "#PWR0155" H 5500 4950 50  0001 C CNN
+F 1 "GND" H 5505 5027 50  0000 C CNN
+F 2 "" H 5500 5200 50  0001 C CNN
+F 3 "" H 5500 5200 50  0001 C CNN
+	1    5500 5200
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	6000 4700 6500 4700
+Wire Wire Line
+	5750 4500 5750 4550
+Wire Wire Line
+	5250 4900 5375 4900
+Wire Wire Line
+	5375 4900 5500 4900
+Wire Wire Line
+	5500 4900 5700 4900
+Wire Wire Line
+	4400 4800 4550 4800
+Wire Wire Line
+	4550 4800 4650 4800
+Wire Wire Line
+	4400 5000 4650 5000
+Wire Wire Line
+	3850 4800 4100 4800
+Wire Wire Line
+	3850 5000 4100 5000
+Connection ~ 5375 4900
+Connection ~ 5500 4900
+Connection ~ 4550 4800
+Text Label 6075 4700 0    50   ~ 0
+BAT-
+Text Label 7000 4400 0    50   ~ 0
+BAT+
+Text Label 3850 4800 0    50   ~ 0
+BAT-
+Text Label 3850 5000 0    50   ~ 0
+BAT+
+Text Notes 2000 4900 0    50   ~ 0
+Reverse-polarity protection:\nQ2 is only on while BAT+ is above BAT-
 Wire Wire Line
 	5250 3350 5350 3350
 Wire Wire Line
@@ -654,12 +797,12 @@ Wire Wire Line
 $Comp
 L power:GND #PWR06
 U 1 1 5E955880
-P 5750 4850
-F 0 "#PWR06" H 5750 4600 50  0001 C CNN
-F 1 "GND" H 5755 4677 50  0000 C CNN
-F 2 "" H 5750 4850 50  0001 C CNN
-F 3 "" H 5750 4850 50  0001 C CNN
-	1    5750 4850
+P 5750 4550
+F 0 "#PWR06" H 5750 4300 50  0001 C CNN
+F 1 "GND" H 5755 4377 50  0000 C CNN
+F 2 "" H 5750 4550 50  0001 C CNN
+F 3 "" H 5750 4550 50  0001 C CNN
+	1    5750 4550
 	1    0    0    -1  
 $EndComp
 Connection ~ 5750 4200
@@ -1007,8 +1150,6 @@ Text Label 7550 4700 0    50   ~ 0
 Text Label 7550 4600 0    50   ~ 0
 20(SDA)
 Wire Wire Line
-	5750 4500 5750 4700
-Wire Wire Line
 	6150 3150 6300 3150
 Wire Wire Line
 	6300 3150 6450 3150
@@ -1018,9 +1159,6 @@ Wire Wire Line
 	6850 3150 6850 4500
 Wire Wire Line
 	6850 4500 7800 4500
-Connection ~ 5750 4700
-Wire Wire Line
-	5750 4700 5750 4850
 Wire Wire Line
 	7800 2700 7800 2550
 Wire Wire Line
@@ -1042,8 +1180,6 @@ F 3 "~" V 6500 4660 50  0001 C CNN
 	1    6500 4600
 	1    0    0    -1  
 $EndComp
-Wire Wire Line
-	5750 4700 6500 4700
 Wire Wire Line
 	6500 4400 6700 4400
 $Comp
