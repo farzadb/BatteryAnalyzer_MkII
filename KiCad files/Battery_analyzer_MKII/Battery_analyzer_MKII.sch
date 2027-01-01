@@ -859,6 +859,40 @@ F 3 "~" H 4000 5400 50  0001 C CNN
 	1    0    0    -1  
 $EndComp
 $Comp
+L Mechanical:MountingHole H3
+U 1 1 69570410
+P 5000 5400
+F 0 "H3" H 5100 5446 50  0000 L CNN
+F 1 "M3 leg" H 5100 5355 50  0000 L CNN
+F 2 "MountingHole:MountingHole_3.2mm_M3" H 5000 5400 50  0001 C CNN
+F 3 "~" H 5000 5400 50  0001 C CNN
+	1    5000 5400
+	1    0    0    -1  
+$EndComp
+$Comp
+L Mechanical:MountingHole H4
+U 1 1 69570420
+P 6000 5400
+F 0 "H4" H 6100 5446 50  0000 L CNN
+F 1 "M3 leg" H 6100 5355 50  0000 L CNN
+F 2 "MountingHole:MountingHole_3.2mm_M3" H 6000 5400 50  0001 C CNN
+F 3 "~" H 6000 5400 50  0001 C CNN
+	1    6000 5400
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP7
+U 1 1 69570430
+P 4850 4200
+F 0 "TP7" H 4850 4475 50  0000 C CNN
+F 1 "FB" H 4850 4390 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 5050 4200 50  0001 C CNN
+F 3 "~" H 5050 4200 50  0001 C CNN
+	1    4850 4200
+	1    0    0    -1  
+$EndComp
+Connection ~ 4850 4200
+$Comp
 L power:GND #PWR013
 U 1 1 5EA8E0C2
 P 7600 2550
@@ -892,7 +926,9 @@ F 3 "" H 7350 2000 50  0001 C CNN
 	1    0    0    -1  
 $EndComp
 Wire Wire Line
-	4650 4200 5000 4200
+	4650 4200 4850 4200
+Wire Wire Line
+	4850 4200 5000 4200
 Wire Wire Line
 	5300 4200 5750 4200
 $Comp
@@ -1000,8 +1036,8 @@ L Device:Battery_Cell BT1
 U 1 1 5EB7A6B8
 P 6500 4600
 F 0 "BT1" H 6618 4696 50  0000 L CNN
-F 1 "AA_Bat_holder" H 6618 4605 50  0000 L CNN
-F 2 "MyComponents:AA_Battery_holder_L57mm_W17mm" V 6500 4660 50  0001 C CNN
+F 1 "18650_holder" H 6618 4605 50  0000 L CNN
+F 2 "MyComponents:BatteryHolder_18650_Keystone_1043" V 6500 4660 50  0001 C CNN
 F 3 "~" V 6500 4660 50  0001 C CNN
 	1    6500 4600
 	1    0    0    -1  
