@@ -310,7 +310,7 @@
     </comp>
     <comp ref="BT1">
       <value>18650_holder</value>
-      <footprint>MyComponents:BatteryHolder_18650_Keystone_1043</footprint>
+      <footprint>MyComponents:BatteryHolder_18650_MPD_BK-18650-PC2</footprint>
       <datasheet>~</datasheet>
       <libsource lib="Device" part="Battery_Cell" description="Single-cell battery"/>
       <sheetpath names="/" tstamps="/"/>
