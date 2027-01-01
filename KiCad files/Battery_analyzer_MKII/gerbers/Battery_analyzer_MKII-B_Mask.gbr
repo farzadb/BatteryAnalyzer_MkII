@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,7.0.11+dfsg-1build4*%
-%TF.CreationDate,2027-01-01T03:45:26-06:00*%
+%TF.CreationDate,2027-01-01T04:22:14-06:00*%
 %TF.ProjectId,Battery_analyzer_MKII,42617474-6572-4795-9f61-6e616c797a65,2.3*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Soldermask,Bot*%
 %TF.FilePolarity,Negative*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 7.0.11+dfsg-1build4) date 2027-01-01 03:45:26*
+G04 Created by KiCad (PCBNEW 7.0.11+dfsg-1build4) date 2027-01-01 04:22:14*
 %MOMM*%
 %LPD*%
 G01*
@@ -166,6 +166,16 @@ X136500000Y-94260000D03*
 D15*
 X136500000Y-84100000D03*
 %TD*%
+%TO.C,R7*%
+X122900000Y-94600000D03*
+D12*
+X130520000Y-94600000D03*
+%TD*%
+%TO.C,R8*%
+X133100000Y-96060000D03*
+D15*
+X133100000Y-85900000D03*
+%TD*%
 D18*
 %TO.C,H1*%
 X115840000Y-98500000D03*
@@ -288,5 +298,8 @@ X145500000Y-86000000D03*
 %TD*%
 %TO.C,TP6*%
 X145500000Y-89260000D03*
+%TD*%
+%TO.C,TP8*%
+X158400000Y-86400000D03*
 %TD*%
 M02*

@@ -164,6 +164,14 @@
       <sheetpath names="/" tstamps="/"/>
       <tstamp>6954A006</tstamp>
     </comp>
+    <comp ref="TP8">
+      <value>DRAIN</value>
+      <footprint>TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm</footprint>
+      <datasheet>~</datasheet>
+      <libsource lib="Connector" part="TestPoint" description="test point"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamp>69570330</tstamp>
+    </comp>
     <comp ref="R5">
       <value>100R</value>
       <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
@@ -179,6 +187,30 @@
       <libsource lib="Device" part="R" description="Resistor"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamp>69570006</tstamp>
+    </comp>
+    <comp ref="R7">
+      <value>1k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal</footprint>
+      <datasheet>~</datasheet>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamp>69570310</tstamp>
+    </comp>
+    <comp ref="R8">
+      <value>100k</value>
+      <footprint>Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal</footprint>
+      <datasheet>~</datasheet>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamp>69570320</tstamp>
+    </comp>
+    <comp ref="F1">
+      <value>1A fast</value>
+      <footprint>Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder</footprint>
+      <datasheet>~</datasheet>
+      <libsource lib="Device" part="Fuse" description="Fuse"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamp>69570300</tstamp>
     </comp>
     <comp ref="H1">
       <value>OLED standoff</value>
@@ -586,6 +618,21 @@
         <pin num="2" name="~" type="passive"/>
       </pins>
     </libpart>
+    <libpart lib="Device" part="Fuse">
+      <description>Fuse</description>
+      <docs>~</docs>
+      <footprints>
+        <fp>*Fuse*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">F</field>
+        <field name="Value">Fuse</field>
+      </fields>
+      <pins>
+        <pin num="1" name="~" type="passive"/>
+        <pin num="2" name="~" type="passive"/>
+      </pins>
+    </libpart>
     <libpart lib="Device" part="R">
       <description>Resistor</description>
       <docs>~</docs>
@@ -706,11 +753,21 @@
     </library>
   </libraries>
   <nets>
+    <net code="89" name="Net-(R7-Pad1)">
+      <node ref="U2" pin="2"/>
+      <node ref="R7" pin="1"/>
+      <node ref="R8" pin="1"/>
+    </net>
+    <net code="88" name="Net-(F1-Pad1)">
+      <node ref="TP8" pin="1"/>
+      <node ref="Q1" pin="2"/>
+      <node ref="F1" pin="1"/>
+    </net>
     <net code="1" name="Net-(Q1-Pad3)">
       <node ref="TP6" pin="1"/>
-      <node ref="U2" pin="2"/>
       <node ref="R4" pin="2"/>
       <node ref="Q1" pin="3"/>
+      <node ref="R7" pin="2"/>
     </net>
     <net code="2" name="+5V">
       <node ref="TP2" pin="1"/>
@@ -725,6 +782,7 @@
       <node ref="J4" pin="6"/>
       <node ref="J2" pin="2"/>
       <node ref="J3" pin="2"/>
+      <node ref="R8" pin="2"/>
     </net>
     <net code="3" name="GND">
       <node ref="TP1" pin="1"/>
@@ -752,7 +810,7 @@
     </net>
     <net code="4" name="Net-(J4-Pad2)">
       <node ref="J4" pin="2"/>
-      <node ref="Q1" pin="2"/>
+      <node ref="F1" pin="2"/>
     </net>
     <net code="5" name="/SDA">
       <node ref="J2" pin="4"/>

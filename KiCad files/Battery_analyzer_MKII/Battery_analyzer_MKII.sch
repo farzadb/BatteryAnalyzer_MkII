@@ -567,6 +567,65 @@ F 3 "~" H 5650 3650 50  0001 C CNN
 	1    5650 3650
 	1    0    0    -1  
 $EndComp
+$Comp
+L Device:Fuse F1
+U 1 1 69570300
+P 6600 3150
+F 0 "F1" V 6807 3150 50  0000 C CNN
+F 1 "1A fast" V 6716 3150 50  0000 C CNN
+F 2 "Fuse:Fuse_1206_3216Metric_Pad1.42x1.75mm_HandSolder" V 6530 3150 50  0001 C CNN
+F 3 "~" H 6600 3150 50  0001 C CNN
+	1    6600 3150
+	0    -1   -1   0   
+$EndComp
+$Comp
+L Device:R R7
+U 1 1 69570310
+P 5150 4200
+F 0 "R7" V 5034 4200 50  0000 C CNN
+F 1 "1k" V 4943 4200 50  0000 C CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" V 5080 4200 50  0001 C CNN
+F 3 "~" H 5150 4200 50  0001 C CNN
+	1    5150 4200
+	0    -1   -1   0   
+$EndComp
+$Comp
+L Device:R R8
+U 1 1 69570320
+P 4450 4050
+F 0 "R8" H 4520 4004 50  0000 L CNN
+F 1 "100k" H 4520 4095 50  0000 L CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" V 4380 4050 50  0001 C CNN
+F 3 "~" H 4450 4050 50  0001 C CNN
+	1    4450 4050
+	-1   0    0    1   
+$EndComp
+$Comp
+L power:+5V #PWR0152
+U 1 1 69570340
+P 4450 3900
+F 0 "#PWR0152" H 4450 3750 50  0001 C CNN
+F 1 "+5V" H 4465 4073 50  0000 C CNN
+F 2 "" H 4450 3900 50  0001 C CNN
+F 3 "" H 4450 3900 50  0001 C CNN
+	1    4450 3900
+	1    0    0    -1  
+$EndComp
+$Comp
+L Connector:TestPoint TP8
+U 1 1 69570330
+P 6300 3150
+F 0 "TP8" H 6300 3425 50  0000 C CNN
+F 1 "DRAIN" H 6300 3340 50  0000 C CNN
+F 2 "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm" H 6500 3150 50  0001 C CNN
+F 3 "~" H 6500 3150 50  0001 C CNN
+	1    6300 3150
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	4450 4200 4650 4200
+Connection ~ 4650 4200
+Connection ~ 6300 3150
 Wire Wire Line
 	5850 3350 5850 3450
 Wire Wire Line
@@ -833,7 +892,9 @@ F 3 "" H 7350 2000 50  0001 C CNN
 	1    0    0    -1  
 $EndComp
 Wire Wire Line
-	4650 4200 5750 4200
+	4650 4200 5000 4200
+Wire Wire Line
+	5300 4200 5750 4200
 $Comp
 L Switch:SW_Push SW2
 U 1 1 5EAC64CE
@@ -912,7 +973,11 @@ Text Label 7550 4600 0    50   ~ 0
 Wire Wire Line
 	5750 4500 5750 4700
 Wire Wire Line
-	6150 3150 6850 3150
+	6150 3150 6300 3150
+Wire Wire Line
+	6300 3150 6450 3150
+Wire Wire Line
+	6750 3150 6850 3150
 Wire Wire Line
 	6850 3150 6850 4500
 Wire Wire Line
