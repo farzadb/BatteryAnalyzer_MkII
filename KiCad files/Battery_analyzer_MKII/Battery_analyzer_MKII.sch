@@ -4,11 +4,11 @@ EELAYER END
 $Descr A4 11693 8268
 encoding utf-8
 Sheet 1 1
-Title ""
-Date "mar. 31 mars 2015"
-Rev ""
+Title "Battery Analyzer MkII"
+Date "2027-01-01"
+Rev "2.3"
 Comp ""
-Comment1 ""
+Comment1 "Original design by Moragor, rev 2.3 by farzadb"
 Comment2 ""
 Comment3 ""
 Comment4 ""
@@ -705,7 +705,7 @@ U 1 1 69570006
 P 5650 3650
 F 0 "R6" H 5720 3696 50  0000 L CNN
 F 1 "10k" H 5720 3605 50  0000 L CNN
-F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" V 5580 3650 50  0001 C CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" V 5580 3650 50  0001 C CNN
 F 3 "~" H 5650 3650 50  0001 C CNN
 	1    5650 3650
 	1    0    0    -1  
@@ -738,7 +738,7 @@ U 1 1 69570320
 P 4450 4050
 F 0 "R8" H 4520 4004 50  0000 L CNN
 F 1 "100k" H 4520 4095 50  0000 L CNN
-F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal" V 4380 4050 50  0001 C CNN
+F 2 "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal" V 4380 4050 50  0001 C CNN
 F 3 "~" H 4450 4050 50  0001 C CNN
 	1    4450 4050
 	-1   0    0    1   
@@ -828,6 +828,41 @@ F 3 "~" H 3950 2700 50  0001 C CNN
 	1    3950 2700
 	0    1    1    0   
 $EndComp
+$Comp
+L Device:C C3
+U 1 1 69570600
+P 5000 1900
+F 0 "C3" H 5115 1946 50  0000 L CNN
+F 1 "100nF" H 5115 1855 50  0000 L CNN
+F 2 "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm" H 5038 1750 50  0001 C CNN
+F 3 "~" H 5000 1900 50  0001 C CNN
+	1    5000 1900
+	1    0    0    -1  
+$EndComp
+$Comp
+L power:+5V #PWR0156
+U 1 1 69570610
+P 5000 1750
+F 0 "#PWR0156" H 5000 1600 50  0001 C CNN
+F 1 "+5V" H 5015 1923 50  0000 C CNN
+F 2 "" H 5000 1750 50  0001 C CNN
+F 3 "" H 5000 1750 50  0001 C CNN
+	1    5000 1750
+	1    0    0    -1  
+$EndComp
+$Comp
+L power:GND #PWR0157
+U 1 1 69570620
+P 5000 2050
+F 0 "#PWR0157" H 5000 1800 50  0001 C CNN
+F 1 "GND" H 5005 1877 50  0000 C CNN
+F 2 "" H 5000 2050 50  0001 C CNN
+F 3 "" H 5000 2050 50  0001 C CNN
+	1    5000 2050
+	1    0    0    -1  
+$EndComp
+Text Notes 4800 2400 0    50   ~ 0
+C3 sits next to U2 pin 8
 $Comp
 L Device:R R2
 U 1 1 5E974BAD
